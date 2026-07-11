@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Memora
 
-## Getting Started
+**Every guest. Every memory. One QR code.**
 
-First, run the development server:
+Wedding QR photo sharing SaaS — guests upload photos and videos via QR code with no app or login. Couples manage everything from a dashboard with auto-timeline organization.
+
+## Features (MVP)
+
+- **Guest upload flow** — scan QR, choose photos, upload in seconds (no account)
+- **Offline retry** — uploads queue and retry when connection returns
+- **Couple dashboard** — create events, view gallery, download QR codes
+- **Auto timeline** — photos grouped by time of day (Ceremony, Reception, Dancing)
+- **QR code generation** — branded with your event theme color
+- **Upload limits** — trial plan with 50 uploads (configurable per plan)
+
+## Tech Stack
+
+- Next.js 16 (App Router) + TypeScript + Tailwind CSS
+- PostgreSQL + Drizzle ORM
+- Clerk authentication (couples/admins)
+- Local file storage (dev) / Cloudflare R2 (production)
+
+## Quick Start
+
+### 1. Install dependencies
+
+```bash
+cd memora
+npm install
+```
+
+### 2. Set up environment variables
+
+Copy `.env.example` to `.env.local` and fill in:
+
+```bash
+cp .env.example .env.local
+```
+
+Required:
+- `DATABASE_URL` — PostgreSQL connection string ([Neon](https://neon.tech) or [Supabase](https://supabase.com) free tier works)
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` + `CLERK_SECRET_KEY` — from [clerk.com](https://clerk.com)
+- `NEXT_PUBLIC_APP_URL` — `http://localhost:3000` for local dev
+
+### 3. Push database schema
+
+```bash
+npm run db:push
+```
+
+### 4. Run the dev server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Usage Flow
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Sign up** → Create account via Clerk
+2. **Create event** → Dashboard → New Event → fill in wedding details
+3. **Share QR code** → Download QR or copy guest link (`/e/your-event-slug`)
+4. **Guests upload** → Scan QR on phone, select photos, done
+5. **View gallery** → Dashboard shows all uploads in grid or timeline view
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+├── app/
+│   ├── page.tsx              # Landing page
+│   ├── dashboard/            # Couple dashboard (auth required)
+│   ├── e/[slug]/             # Guest upload page (public)
+│   └── api/                  # REST API routes
+├── components/
+│   ├── guest/                # Guest-facing upload UI
+│   └── dashboard/            # Dashboard components
+└── lib/
+    ├── db/                   # Drizzle schema + connection
+    └── storage/              # File upload handling
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Roadmap
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [ ] SMS upload reminders (Twilio)
+- [ ] AI blur detection + duplicate grouping (OpenAI)
+- [ ] Day-after "best photos" email
+- [ ] Stripe payments (Essential $49 / Premium $79)
+- [ ] Cloudflare R2 production storage
+- [ ] Photographer white-label B2B plan
+- [ ] ZIP download all photos
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Frontend/API:** [Vercel](https://vercel.com)
+- **Database:** [Neon](https://neon.tech) or [Supabase](https://supabase.com)
+- **Storage:** Cloudflare R2
+- **Auth:** Clerk
